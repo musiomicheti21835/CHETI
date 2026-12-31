@@ -13,8 +13,8 @@
                 <h3>CHETI CAR RACE Score: <span id="score">0</span></h3>
                 <canvas id="game" width="360" height="520"></canvas>
                 <button id="restart" onclick="location.reload()" style="display:none;">ANZA TENA</button>
-                <button onmousedown="left=true" onmouseup="left=false">LEFT</button>
-                <button onmousedown="right=true" onmouseup="right=false">RIGHT</button>
+                <button onmousedown="left=true" onmouseup="left=false" ontouchstart="left=true" ontouchend="left=false">LEFT</button>
+                <button onmousedown="right=true" onmouseup="right=false" ontouchstart="right=true" ontouchend="right=false">RIGHT</button>
                 <script>
                     const c=document.getElementById('game')
                     const x=c.getContext('2d');
