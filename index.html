@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>Talking Tom</h1>
+<div id="tom">😸</div>
+<p id="text">Click Tom</p>
+<button onclick="talk()">Talk</button> 
+<script>
+let tom = document.getElementById("tom");
+tom.onclick = function() {
+speak("Meow! Hello!");
+};
+function speak(words) {
+let voice = new SpeechSynthesisUtterance(words);
+voice.pitch = 1.8;
+speechSynthesis.speak(voice);
+document.getElementById("text").innerText = words;
+}
+function talk() {
+let rec = new webkitSpeechRecognition();
+rec.lang = "en-US";
+rec.onresult = function(e) {
+speak(e.results[0][0].transcript);
+};
+rec.start();
+}
+</script>
+</body>
+</html>
