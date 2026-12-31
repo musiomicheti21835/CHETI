@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Cheti Car Race</title>
+        <style>
+            body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center}
+            canvas{background:#333;display:block;margin:auto}
+            button{font-size:28px;padding:12px 35px;margin:8px;border:0;border-radius:12px}
+            </style>
+            </head>
+            <body>
+                <h3>CHETI CAR RACE Score: <span id="score">0</span></h3>
+                <canvas id="game" width="360" height="520"></canvas>
+                <button id="restart" onclick="location.reload()" style="display:none;">ANZA TENA</button>
+                <button onmousedown="left=true" onmouseup="left=false">LEFT</button>
+                <button onmousedown="right=true" onmouseup="right=false">RIGHT</button>
+                <script>
+                    const c=document.getElementById('game')
+                    const x=c.getContext('2d');
+                    let player={x:155,y:430};
+                    let enemies=[];
+                    let coins=[];
+                    let score=0;
+                    let speed=5;
+                    let left=false;
+                    let right=false;
+                    let road=0;
+                    function car(px,py,color){
+                        x.fillStyle='rgba(0,0,0.0.3)';
+                        x.fillRect(px+4,py+5,50,80);
+                        x.fillStyle='black';
+                        x.fillRect(px-4,py+10,8,18);
+                        x.fillRect(px+46,py+10,8,18);
+                        x.fillRect(px-4,py+52,8,18);
+                        x.fillRect(px+46,py+52,8,18);
+                        x.fillStyle=color;
+                        x.fillRect(px,py,50,80);
+                        x.fillStyle='rgba(255,255,255,0.35)';
+                        x.fillRect(px+20,py,10,80);
+                        x.fillStyle='#222';
+                        x.fillRect(px+7,py+22,36,34);
+                        x.fillStyle='lightblue';
+                        x.fillRect(px+10,py+25,30,12);
+                        x.fillRect(px+10,py+43,30,10);
+                        x.fillStyle='yellow';
+                        x.fillRect(px+4,py+2,10,6);
+                        x.fillRect(px+36,py+2,10,6);
+                        x.fillStyle='red';
+                        x.fillRect(px+4,py+72,10,6);
+                        x.fillRect(px+36,py+72,10,6);
+                    }
+                    function sound(f){let a=new AudioContext();let o=a.createOscillator();o.frequency.value=f;o.connect(a.destination);o.start();o.stop(a.currentTime+0.25);}
+                    function loop(){
+                        x.fillStyle='green';
+                        x.fillRect(0,0,360,500);
+                        x.fillStyle='darkgreen';
+                        for(let i=-100;i<500;i+=100){
+                            let ty=i+road%100;
+                            x.beginPath(); x.arc(20,ty,16,0,7); x.fill();
+                            x.beginPath(); x.arc(340,ty+50,16,0,7); x.fill();
+                            x.fillStyle='brown'; x.fillRect|(17,ty+12,6,12);
+                            x.fillRect(337,ty+62,6,12); x.fillStyle='darkgreen';
+                        }
+                        x.fillStyle='#333'; x.fillRect(40,0,280,520);
+                        for(let i=-80;i<520;i+=80){
+                            let ky=i+road%80;
+                            x.fillStyle='red'; x.fillRect(35,ky,5,40); x.fillRect(320,ky,5,40);
+                            x.fillStyle='white'; x.fillRect(35,ky+40,5,40); x.fillRect(320,ky+40,5,40);
+                                                }                        x.fillStyle='#2e7d32';
+                        road=(road+speed)%60;
+                        x.fillStyle='white';
+                        for(let y=-60;y<520;y+=60)
+                        x.fillRect(175,y+road,10,35);
+                    if(left && player.x>45) player.x-=6;
+                    if(right && player.x<265) player.x+=6;
+                    car(player.x,player.y,'red');
+                    if(Math.random()<0.02)
+                    enemies.push({x:50+Math.random()*220,y:-90,c:['blue','purple','orange','green','pink','yellow'][Math.floor(Math.random()*6)]});
+                enemies.forEach((e,i)=>{
+                    e.y+=speed;
+                    car(e.x,e.y,e.c);
+                    if(e.y>520){
+                        enemies.splice(i,1);
+                        score+=10;
+                        speed+=0.15;
+                        document.getElementById('score').textContent=score;
+                    }
+                    if(player.x<e.x+50 && player.x+50>e.x &&
+                        player.y<e.y+80 && player.y+80>e.y){
+                            sound(150); document.getElementById('restart').style.display='block'; speed=0; e.y=-999;
+                            }
+                        });
+                        if(Math.random()<0.01) coins.push({x:60+Math.random()*240,y:-20});
+                        coins.forEach((c,i)=>{
+                            c.y+=speed;
+                            x.fillStyle='gold'; x.beginPath(); x.arc(c.x,c.y,12,0,7); x.fill();
+                            x.fillStyle='orange'; x.font='bold 14px Arial'; x.fillText('$',c.x-4,c.y+5);
+                            if(c.y>540) coins.splice(i,1);
+                            if(c.x>player.x && c.x<player.x+50 && c.y>player.y && c.y<player.y+80){
+                                coins.splice(i,1); score+=50; sound(900);
+                                document.getElementById('score').textContent=score;
+                            }
+                        });
+                        x.fillStyle='black'; x.fillRect(254,10,105,38);
+                        x.fillStyle='white'; x.font='bold 20px Arial';
+                        x.fillText(Math.round(speed*20)+' km/h',255,36);
+                       requestAnimationFrame (loop);
+                    }
+                    document.addEventListener('keydown',e=>{
+                        if(e.key=='ArrowLeft') left=true;
+                        if(e.key=='ArrowRight') right=true;
+                    });
+                    document.addEventListener('keyup',e=>{
+                        if(e.key=='ArrowLeft') left=false;
+                        if(e.key=='ArrowRight') right=false;
+                    });
+                    loop();
+                    </script>
+                    </body>
+                    </html>
